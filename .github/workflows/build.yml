@@ -1,0 +1,52 @@
+# Builds the Windows VST3 (and macOS/Linux) on GitHub's machines and runs the tests.
+# Push this folder to a GitHub repository; the built plugin appears under
+# Actions -> latest run -> Artifacts -> "KumoSynth-Windows-VST3".
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DKUMO_BUILD_TESTS=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Chord engine tests
+        run: build\tests\ChordEngineTests_artefacts\Release\ChordEngineTests.exe
+      - name: Render tests (loads the built VST3)
+        run: build\tests\HostRenderTest_artefacts\Release\HostRenderTest.exe "build\KumoSynth_artefacts\Release\VST3\Kumo Synth.vst3" renders
+      - name: Button tests
+        run: build\tests\InProcessTest_artefacts\Release\InProcessTest.exe renders
+      - name: pluginval (strictness 10)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath pluginval
+          .\pluginval\pluginval.exe --strictness-level 10 --validate "build\KumoSynth_artefacts\Release\VST3\Kumo Synth.vst3"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KumoSynth-Windows-VST3
+          path: build/KumoSynth_artefacts/Release/VST3/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KumoSynth-Windows-test-renders
+          path: renders/
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DKUMO_BUILD_TESTS=ON
+      - run: cmake --build build --config Release --parallel
+      - run: ./build/tests/ChordEngineTests_artefacts/Release/ChordEngineTests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KumoSynth-macOS-VST3
+          path: build/KumoSynth_artefacts/Release/VST3/
