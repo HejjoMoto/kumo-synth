@@ -7,7 +7,7 @@ configure, so you only need the tools below.
 
 ### Option A: one click
 1. Install, with default options:
-   - **Visual Studio 2022 Community** (free). In the installer tick **Desktop development with C++**.
+   - **Visual Studio Community** 2022 or newer (free). In the installer tick **Desktop development with C++**.
    - **CMake** (https://cmake.org/download/, tick "Add CMake to the PATH").
    - **Git** (https://git-scm.com/download/win).
 2. Unzip the `KumoSynth` source folder somewhere without special permissions, e.g. `C:\dev\KumoSynth`.
@@ -16,9 +16,9 @@ configure, so you only need the tools below.
    `Kumo Synth.vst3` to `C:\Program Files\Common Files\VST3` (Windows asks for admin permission).
 
 ### Option B: by hand
-Open "x64 Native Tools Command Prompt for VS 2022" in the source folder:
+Open a "x64 Native Tools Command Prompt for VS" in the source folder:
 ```
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake -S . -B build -A x64
 cmake --build build --config Release --parallel
 ```
 The plugin is `build\KumoSynth_artefacts\Release\VST3\Kumo Synth.vst3` (a folder). Copy the whole

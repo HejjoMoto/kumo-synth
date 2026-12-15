@@ -1,12 +1,12 @@
 @echo off
-REM Builds Kumo Synth as a Windows VST3 with Visual Studio 2022, runs the tests,
+REM Builds Kumo Synth as a Windows VST3 with Visual Studio (2022 or newer), runs the tests,
 REM and copies the plugin to the standard VST3 folder (asks for admin rights).
-REM Requirements: Visual Studio 2022 with "Desktop development with C++", CMake, Git.
+REM Requirements: Visual Studio 2022 or newer with "Desktop development with C++", CMake, Git.
 
 setlocal
 cd /d "%~dp0"
 
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 || goto :fail
+cmake -S . -B build -A x64 || goto :fail
 cmake --build build --config Release --parallel || goto :fail
 
 echo.
